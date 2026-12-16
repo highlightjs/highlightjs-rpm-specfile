@@ -1,34 +1,48 @@
-`highlight.js` syntax definition for RPM spec files.
+# Highlight.js RPM spec files
 
-For more about highlight.js, see https://highlightjs.org/
+A [Highlight.js](https://highlightjs.org/) grammar for [RPM](https://rpm.org/) spec files.
 
-For more about RPM, see https://rpm.org/
+## In a browser
 
-### Usage
-
-Simply include the `highlight.js` script package in your webpage or node app, load up this module and apply it to `hljs`.
-
-If you're not using a build system and just want to embed this in your webpage:
+Load the browser build of Highlight.js, then load `dist/rpm-specfile.js`. The
+language registers itself, so no extra `registerLanguage` call is needed.
 
 ```html
-<script src="/path/to/highlight.pack.js"></script>
-<script src="/path/to/highlightjs-rpm-specfile/rpm-specfile.js"></script>
-<script>
-  hljs.registerLanguage('rpm-specfile', window.hljsDefineRpmSpecfile);
-  hljs.highlightAll();
-</script>
+<link rel="stylesheet" href="/path/to/styles/default.min.css">
+<script src="/path/to/highlight.min.js"></script>
+<script src="/path/to/highlightjs-rpm-specfile/dist/rpm-specfile.js"></script>
+<script>hljs.highlightAll();</script>
 ```
 
-If you're using webpack / rollup / browserify / node:
+Label the code block as `language-rpm-specfile`:
+
+```html
+<pre><code class="language-rpm-specfile">Name: example</code></pre>
+```
+
+## In Node.js
+
+Install `highlight.js` and copy `rpm-specfile.js` alongside your script. Use the
+existing CommonJS entry point to register the language:
 
 ```javascript
-var hljs = require('highlightjs');
-var hljsDefineRpmSpecfile = require('highlightjs-rpm-specfile');
+const hljs = require('highlight.js');
+const registerRpmSpecfile = require('./rpm-specfile.js');
 
-hljsDefineRpmSpecfile(hljs);
-hljs.highlightAll();
+registerRpmSpecfile(hljs);
+console.log(hljs.highlight('Name: example', { language: 'rpm-specfile' }).value);
 ```
 
-### Advanced
+To register the grammar under a different name, use its `definer` export:
+`hljs.registerLanguage('othername', registerRpmSpecfile.definer)`.
 
-This is a pretty simple package, the only thing you might want to do differently is name the language something other than `rpm-specfile`. If you want to do this, simply `import { definer } from 'highlightjs-rpm-specfile';` and use it like: `hljs.registerLanguage('othername', definer);`.
+## Rebuild the browser file
+
+From the repository root, run:
+
+```sh
+node tools/build-browser.js
+```
+
+This wraps the existing grammar in a script that registers it on load. The
+build requires no additional dependencies.
