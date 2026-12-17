@@ -1,0 +1,10 @@
+{
+  "name": "highlightjs-rpm-specfile-tests",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "highlight.js": "11.13.0"
+  }
+}
